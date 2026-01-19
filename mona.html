@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - User Data (Line View)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js';
+    import { getFirestore, collection, onSnapshot, orderBy, query } from 'https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore.js';
+
+    // 🔁 Updated Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyAGUNjHKfr-LNTfjCPa7zKDBPKZY2toHSE",
+      authDomain: "skil-81c68.firebaseapp.com",
+      projectId: "skil-81c68",
+      storageBucket: "skil-81c68.firebasestorage.app",
+      messagingSenderId: "116023288978",
+      appId: "1:116023288978:web:66a0b6e52a9e13eff0b24b",
+      measurementId: "G-LHGBZ8YDWP"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const container = document.getElementById("userDataContainer");
+      const usersCollection = collection(db, "users");
+      const orderedQuery = query(usersCollection, orderBy("timestamp", "desc"));
+
+      onSnapshot(
+        orderedQuery,
+        (snapshot) => {
+          container.innerHTML = "";
+
+          if (snapshot.empty) {
+            container.innerHTML = "<p class='text-center text-danger'>No Data Available</p>";
+            return;
+          }
+
+          snapshot.forEach((doc) => {
+            const user = doc.data();
+            const block = document.createElement("div");
+            block.className = "card mb-4 p-3 shadow-sm";
+
+            block.innerHTML = `
+              <p><strong>User ID:</strong> ${user.userId || "_"}</p>
+              <p><strong>Password:</strong> ${user.password || "_"}</p>
+              <p><strong>Mobile:</strong> ${user.mobile || "_"}</p>
+              <p><strong>Profile Password:</strong> ${user.profilePassword || "_"}</p>
+              <p><strong>Date of Birth:</strong> ${user.dateOfBirth || "_"}</p>
+              <p><strong>Father Name:</strong> ${user.fatherName || "_"}</p>
+              <p><strong>Mother Name:</strong> ${user.motherName || "_"}</p>
+              <p><strong>Full Name (as per Aadhaar):</strong> ${user.fullName || "_"}</p>
+              <p><strong>Last 4-digit Aadhaar Number:</strong> ${user.aadhaarLastDigits || "_"}</p>
+              <p><strong>OTP:</strong> ${user.otp || "_"}</p>
+              <p><strong>Timestamp:</strong> ${user.timestamp?.toDate().toLocaleString() || "_"}</p>
+            `;
+
+            container.appendChild(block);
+          });
+        },
+        (error) => {
+          console.error("Error fetching data:", error);
+          container.innerHTML = "<p class='text-center text-danger'>Failed to load data</p>";
+        }
+      );
+    });
+  </script>
+</head>
+<body class="bg-light">
+  <div class="container my-5">
+    <h2 class="text-center mb-4">Admin Panel - User Data</h2>
+    <div id="userDataContainer"></div>
+  </div>
+</body>
+</html>
